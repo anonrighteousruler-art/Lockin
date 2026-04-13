@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'streak', 'lastCompleted', 'xp']) &&
+             data.uid is string &&
+             data.email is string &&
+             (data.persona == null || data.persona in ['cade', 'morgan']) &&
+             data.streak is number &&
+             data.xp is number;
+    }
+    function isValidLog(data) {
+      return data.keys().hasOnly(['userId', 'persona', 'date', 'streak']) &&
+             data.userId is string &&
+             data.persona in ['cade', 'morgan'] &&
+             data.date is string &&
+             data.streak is number;
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated(); // Allow reading to see partner's status
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.uid == userId;
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.uid == resource.data.uid;
+    }
+
+    match /logs/{logId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidLog(request.resource.data) && request.resource.data.userId == request.auth.uid;
+      allow update: if false; // Logs are immutable
+      allow delete: if false;
+    }
+
+    match /shared/couple {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated(); // Both can update the shared state
+    }
+  }
+}

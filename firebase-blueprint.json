@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the app (Cade or Morgan)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "persona": { "type": "string", "enum": ["cade", "morgan"] },
+        "streak": { "type": "number" },
+        "lastCompleted": { "type": "string" },
+        "xp": { "type": "number" }
+      },
+      "required": ["uid", "email", "persona", "streak", "xp"]
+    },
+    "LogEntry": {
+      "title": "LogEntry",
+      "description": "A daily completion log",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "persona": { "type": "string" },
+        "date": { "type": "string" },
+        "streak": { "type": "number" }
+      },
+      "required": ["userId", "persona", "date", "streak"]
+    },
+    "SharedState": {
+      "title": "SharedState",
+      "description": "Shared state for the couple to track duo completions",
+      "type": "object",
+      "properties": {
+        "cadeLastCompleted": { "type": "string" },
+        "morganLastCompleted": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Individual user profiles"
+    },
+    "logs/{logId}": {
+      "schema": "LogEntry",
+      "description": "Daily completion logs"
+    },
+    "shared/couple": {
+      "schema": "SharedState",
+      "description": "Shared state for Cade and Morgan"
+    }
+  }
+}
